@@ -1,0 +1,25 @@
+name: فحص الموقع التلقائي (Site Check)
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  check-files:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. جلب ملفات المستودع إلى الخادم السحابي
+        uses: actions/checkout@v4
+
+      - name: 2. التحقق من وجود ملف الصفحة الرئيسية index.html
+        run: |
+          if [ -f "index.html" ]; then
+            echo "✅ ممتاز! ملف index.html موجود وجاهز للنشر."
+          else
+            echo "❌ خطأ: ملف index.html مفقود!"
+            exit 1
+          fi
+
+      - name: 3. عرض قائمة ملفات المشروع
+        run: ls -la
