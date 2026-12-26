@@ -399,7 +399,7 @@
                     <input id="booking-date" name="date" type="date" required>
                 </label>
             </div>
-            <p class="booking-privacy">تُحفظ بيانات آخر حجز في ذاكرة هذا المتصفح ولا تُرسل إلى خادم.</p>
+            <p class="booking-privacy">تُحفظ بيانات آخر حجز في ذاكرة هذا المتصفح. عند التأكيد تفتح واتساب برسالة جاهزة، ولن تُرسل حتى تضغط إرسال.</p>
             <button class="button booking-submit" type="submit">تأكيد الحجز</button>
             <p class="booking-message" id="booking-message" role="status" aria-live="polite" hidden></p>
         </form>
@@ -452,7 +452,18 @@
             }
 
             bookingMessage.classList.remove("booking-message-error");
-            bookingMessage.textContent = "تم تأكيد طلب الحجز وحفظ بياناته في هذا المتصفح.";
+            const message = [
+                "طلب حجز موعد",
+                "",
+                `الاسم الكامل: ${appointment.name}`,
+                `رقم الهاتف: ${appointment.phone}`,
+                `القسم الطبي: ${appointment.department}`,
+                `التاريخ المفضل: ${appointment.date}`,
+            ].join("\n");
+            const whatsappUrl = `https://wa.me/96896363539?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+
+            bookingMessage.textContent = "تم حفظ بيانات طلب الحجز. أرسل الرسالة من واتساب لإكمال الطلب.";
             bookingMessage.hidden = false;
         });
     </script>
