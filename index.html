@@ -65,6 +65,7 @@
             font: inherit;
             font-size: 14px;
             font-weight: 700;
+            cursor: pointer;
             transition: background .2s ease, transform .2s ease;
         }
         .button:hover { background: var(--green-dark); transform: translateY(-2px); }
@@ -181,6 +182,59 @@
         .appointment-panel p { max-width: 530px; margin: 0; color: #c1d0ca; font-size: 14px; }
         .appointment-panel .button { flex: 0 0 auto; background: #a6d7bd; color: #153d34; }
         .appointment-panel .button:hover { background: #c1e7d1; }
+        .booking-dialog {
+            width: min(520px, calc(100% - 28px));
+            max-height: min(90vh, 760px);
+            overflow-y: auto;
+            padding: clamp(22px, 5vw, 34px);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: var(--white);
+            color: var(--ink);
+            box-shadow: 0 24px 80px rgba(24, 59, 56, .22);
+        }
+        .booking-dialog::backdrop { background: rgba(16, 39, 35, .58); }
+        .booking-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+        .booking-dialog-header .eyebrow { margin-bottom: 6px; }
+        .booking-dialog-header h2 { font-size: 25px; }
+        .booking-close {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 auto;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: white;
+            color: var(--ink);
+            cursor: pointer;
+            font: inherit;
+            font-size: 24px;
+            line-height: 1;
+        }
+        .booking-close:hover { background: var(--mint); }
+        .booking-fields { display: grid; gap: 16px; }
+        .booking-field { display: grid; gap: 6px; color: var(--ink); font-size: 14px; font-weight: 700; }
+        .booking-field input, .booking-field select {
+            width: 100%;
+            min-height: 48px;
+            padding: 10px 12px;
+            border: 1px solid #cfdcd3;
+            border-radius: 10px;
+            background: white;
+            color: var(--ink);
+            font: inherit;
+            font-size: 15px;
+        }
+        .booking-field input:focus, .booking-field select:focus, .booking-close:focus-visible {
+            outline: 3px solid rgba(22, 124, 104, .22);
+            outline-offset: 2px;
+            border-color: var(--green);
+        }
+        .booking-privacy { margin: 18px 0; color: var(--muted); font-size: 12px; }
+        .booking-submit { width: 100%; }
+        .booking-message { margin: 16px 0 0; padding: 12px; border-radius: 10px; background: var(--mint); color: var(--green-dark); font-size: 14px; }
+        .booking-message-error { background: #fff0ed; color: #8a3024; }
         footer { padding: 22px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
         .footer-inner { display: flex; justify-content: space-between; gap: 16px; }
         footer p { margin: 0; }
@@ -228,7 +282,7 @@
                 <a href="#services">الخدمات</a>
                 <a href="#about">عن العيادة</a>
             </nav>
-            <a class="button header-cta" href="#appointment">احجز موعدك</a>
+            <button class="button header-cta" type="button" data-booking-open>احجز موعدك</button>
         </div>
     </header>
 
@@ -241,10 +295,10 @@
                         <h1 id="hero-title">صحتك أولويتنا، <span>وراحتك تبدأ من هنا</span></h1>
                         <p>نساعدك على الوصول إلى الرعاية المناسبة وتنظيم رحلتك الصحية باهتمام، من أول استفسار وحتى متابعة موعدك.</p>
                         <div class="hero-actions">
-                            <a class="button" href="#appointment">
+                            <button class="button" type="button" data-booking-open>
                                 احجز موعدك
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                            </a>
+                            </button>
                             <a class="button button-light" href="#services">اكتشف خدماتنا</a>
                         </div>
                         <div class="trust-note">
@@ -305,13 +359,51 @@
                     <div>
                         <p class="eyebrow">نحن هنا لمساعدتك</p>
                         <h2 id="appointment-title">هل تحتاج إلى موعد؟</h2>
-                        <p>سيتم تفعيل استقبال طلبات الحجز الإلكتروني بعد ربط نظام العيادة.</p>
+                        <p>قدّم طلب موعدك بسهولة، وسيبقى آخر حجز محفوظاً على هذا الجهاز.</p>
                     </div>
-                    <span class="button" role="status">الحجز الإلكتروني قريباً</span>
+                    <button class="button" type="button" data-booking-open>احجز موعدك</button>
                 </div>
             </div>
         </section>
     </main>
+
+    <dialog class="booking-dialog" id="booking-dialog" aria-labelledby="booking-title">
+        <div class="booking-dialog-header">
+            <div>
+                <p class="eyebrow">طلب موعد</p>
+                <h2 id="booking-title">احجز موعدك</h2>
+            </div>
+            <button class="booking-close" type="button" aria-label="إغلاق نافذة الحجز">×</button>
+        </div>
+        <form id="booking-form">
+            <div class="booking-fields">
+                <label class="booking-field" for="booking-name">
+                    الاسم الكامل
+                    <input id="booking-name" name="name" type="text" autocomplete="name" required>
+                </label>
+                <label class="booking-field" for="booking-phone">
+                    رقم الهاتف
+                    <input id="booking-phone" name="phone" type="tel" autocomplete="tel" required>
+                </label>
+                <label class="booking-field" for="booking-department">
+                    القسم الطبي
+                    <select id="booking-department" name="department" required>
+                        <option value="" selected disabled>اختر القسم الطبي</option>
+                        <option value="استشارة عامة">استشارة عامة</option>
+                        <option value="عناية بالبشرة">عناية بالبشرة</option>
+                        <option value="فحوصات دورية">فحوصات دورية</option>
+                    </select>
+                </label>
+                <label class="booking-field" for="booking-date">
+                    التاريخ المفضل
+                    <input id="booking-date" name="date" type="date" required>
+                </label>
+            </div>
+            <p class="booking-privacy">تُحفظ بيانات آخر حجز في ذاكرة هذا المتصفح ولا تُرسل إلى خادم.</p>
+            <button class="button booking-submit" type="submit">تأكيد الحجز</button>
+            <p class="booking-message" id="booking-message" role="status" aria-live="polite" hidden></p>
+        </form>
+    </dialog>
 
     <footer>
         <div class="container footer-inner">
@@ -319,5 +411,50 @@
             <p>رعاية باهتمام، وتنظيم بذكاء</p>
         </div>
     </footer>
+    <script>
+        const bookingDialog = document.querySelector("#booking-dialog");
+        const bookingForm = document.querySelector("#booking-form");
+        const bookingDate = document.querySelector("#booking-date");
+        const bookingMessage = document.querySelector("#booking-message");
+        const localToday = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+            .toISOString()
+            .slice(0, 10);
+
+        // اجعل تاريخ اليوم هو أقرب موعد يمكن اختياره.
+        bookingDate.min = localToday;
+
+        document.querySelectorAll("[data-booking-open]").forEach((button) => {
+            button.addEventListener("click", () => {
+                bookingMessage.hidden = true;
+                bookingDialog.showModal();
+            });
+        });
+
+        document.querySelector(".booking-close").addEventListener("click", () => {
+            bookingDialog.close();
+        });
+
+        bookingDialog.addEventListener("click", (event) => {
+            if (event.target === bookingDialog) bookingDialog.close();
+        });
+
+        bookingForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const appointment = Object.fromEntries(new FormData(bookingForm).entries());
+
+            try {
+                localStorage.setItem("oman-ai-clinic:last-appointment", JSON.stringify(appointment));
+            } catch {
+                bookingMessage.classList.add("booking-message-error");
+                bookingMessage.textContent = "تعذّر حفظ الحجز في هذا المتصفح. يرجى التحقق من إعدادات التخزين والمحاولة مجدداً.";
+                bookingMessage.hidden = false;
+                return;
+            }
+
+            bookingMessage.classList.remove("booking-message-error");
+            bookingMessage.textContent = "تم تأكيد طلب الحجز وحفظ بياناته في هذا المتصفح.";
+            bookingMessage.hidden = false;
+        });
+    </script>
 </body>
 </html>
